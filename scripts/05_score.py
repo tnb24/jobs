@@ -25,7 +25,9 @@ OCCUPATIONS_IN_PATH = ROOT / "data" / "occupations_in.csv"
 SCORES_IN_PATH = ROOT / "data" / "scores_in.json"
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
-DEFAULT_MODEL = "google/gemini-2.5-flash"
+# The :batch variant routes to the provider batch queue. It costs half as
+# much and may take noticeably longer to return.
+DEFAULT_MODEL = "google/gemini-3.6-flash"
 MAX_IN_FLIGHT = 8
 MAX_ATTEMPTS = 5
 MAX_OCCUPATION_TITLES = 40
@@ -363,6 +365,12 @@ def parse_args() -> argparse.Namespace:
         help=f"OpenRouter model id (default: {DEFAULT_MODEL})",
     )
     parser.add_argument(
+        "--limit",
+        type=int,
+        default=0,
+        help="Score at most N groups. 0 means all. Use it for a cheap smoke run.",
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="Re-score groups already present in data/scores_in.json",
@@ -371,7 +379,7 @@ def parse_args() -> argparse.Namespace:
 
 
 async def run(arguments: argparse.Namespace) -> None:
-    load_dotenv(ROOT / ".env")
+    load_dotenv(ROOT / ".env", override=True)
     api_key = os.environ.get("OPENROUTER_API_KEY")
     if not api_key:
         fail("Missing OPENROUTER_API_KEY in .env. Set it before scoring.")
@@ -401,6 +409,8 @@ async def run(arguments: argparse.Namespace) -> None:
 
     missing_context = [code for code in to_score if code not in context]
     to_call = [code for code in to_score if code in context]
+    if arguments.limit:
+        to_call = to_call[: arguments.limit]
 
     for code in sorted(cached):
         title = descriptions.get(code, {}).get("title", "")

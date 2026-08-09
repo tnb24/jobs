@@ -116,9 +116,24 @@ def skip_blanks(lines: list[str], i: int) -> int:
 
 def tidy(text: str, limit: int) -> str:
     text = re.sub(r"\s+", " ", text).strip()
+    # The extractor loses the blank line between a heading title and its
+    # definition on some pages, so the block runs on. The definition always
+    # restates the title, so cut where the opening words appear a second time.
+    # Case insensitive: the definition often restates the title in lower case,
+    # for example "Legislators and Senior Officials" then "Legislators and
+    # senior officials determine ...". Try the longest head first, because a
+    # longer head is more specific and less likely to match by accident.
+    lower = text.lower()
+    for head_len in range(20, 7, -2):
+        if len(text) <= head_len:
+            continue
+        repeat = lower.find(lower[:head_len], 1)
+        if repeat > 0:
+            text = text[:repeat].strip()
+            break
     if len(text) > limit:
         text = text[:limit].rstrip()
-    return text
+    return text.strip(" .,;:-")
 
 
 def add_occupation(parent: dict, title: str) -> None:
