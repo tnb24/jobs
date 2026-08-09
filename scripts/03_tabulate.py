@@ -23,18 +23,20 @@ import pandas as pd
 # workers aged 15 and above. Both match published India figures.
 MULT_DIVISOR = 100
 
-# Activity status codes (NCS), per the PLFS manual, section 4.1.
+# Activity status codes, verified against Schedule 10.4 Block 5.1 col (3),
+# shipped with the PLFS 2025 release. Education codes verified against col (8).
 SELF_EMPLOYED = {"11", "12", "21"}  # own-account worker, employer, unpaid helper
 REGULAR = {"31"}  # regular wage or salaried
-CASUAL = {"41", "42", "51"}  # casual labour in public and other works
+CASUAL = {"41", "51"}  # casual labour: public works, other work
+# Verified against Schedule 10.4, Block 5.1 col (3). There is no code 42.
 EMPLOYED = SELF_EMPLOYED | REGULAR | CASUAL  # ps+ss employed definition
 
 # General education codes, zero padded, in ordinal order. There is no code 09.
 # The list order below is the ordinal order used for the weighted median.
 GEDU_LABELS = {
     "01": "Not literate",
-    "02": "Literate without formal schooling, NFEC or AEC",
-    "03": "Literate without formal schooling, TLC or AEC",
+    "02": "Literate without formal schooling, EGS/NFEC/AEC",
+    "03": "Literate without formal schooling, TLC",
     "04": "Literate without formal schooling, other",
     "05": "Below primary",
     "06": "Primary",
