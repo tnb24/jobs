@@ -3,7 +3,7 @@
 Reads the person and household Parquet files produced by 02_parse_plfs.py and
 writes data/occupations_in.csv plus data/tabulate_meta.json.
 
-Estimates follow SPEC-INDIA.md sections 2.3, 2.6, 2.7, 2.10 to 2.13 and 4.1.
+Estimates follow SPEC.md sections 2.3, 2.6, 2.7, 2.10 to 2.13 and 4.1.
 Survey period: PLFS Calendar Year 2025, January to December 2025.
 Scope: all India, no state drill-down (section 2.11).
 """
@@ -22,6 +22,17 @@ import pandas as pd
 # summed over all person rows, mult gives 1193 million people and 519 million
 # workers aged 15 and above. Both match published India figures.
 MULT_DIVISOR = 100
+
+# Rescale target, from SPEC.md section 2.10. The target is the official CY
+# 2025 WPR (57.4 percent, ps+ss, 15+) applied to the Technical Group 2019
+# projected 15-plus population of 1,075 million: 0.574 x 1,075,000,000 =
+# 617,050,000 workers (61.7 crore). When --total-workers is omitted,
+# 03_tabulate.py applies this target, so a default run reproduces the
+# shipped site data.
+WPR_OFFICIAL = 0.574
+POPULATION_15PLUS_ESTIMATE = 1_075_000_000
+DEFAULT_TOTAL_WORKERS = WPR_OFFICIAL * POPULATION_15PLUS_ESTIMATE
+SCALING_FACTOR = DEFAULT_TOTAL_WORKERS / 518617651.38
 
 # Activity status codes, verified against Schedule 10.4 Block 5.1 col (3),
 # shipped with the PLFS 2025 release. Education codes verified against col (8).
@@ -318,9 +329,12 @@ def main() -> None:
     parser.add_argument(
         "--total-workers",
         type=float,
-        default=None,
-        help="projected population aged 15+ times the worker-population ratio "
-        "for CY 2025. When absent, no rescaling occurs (factor 1.0).",
+        default=DEFAULT_TOTAL_WORKERS,
+        help=f"target total workers for rescaling. The default ({DEFAULT_TOTAL_WORKERS:,.0f}) "
+        "applies the scaling factor 1.1898, which is the official CY 2025 WPR of 57.4 percent "
+        "applied to the Technical Group 2019 projected 15-plus population of 1,075 million, "
+        "giving 617 million workers (61.7 crore). It reproduces the settled decision in "
+        "SPEC.md section 2.10.",
     )
     args = parser.parse_args()
 
@@ -334,7 +348,7 @@ def main() -> None:
     if missing_cols:
         fail(f"person file is missing columns {missing_cols}; check 02_parse_plfs.py output")
 
-    print(f"survey period: January 2025 to December 2025 (PLFS CY 2025)")
+    print("survey period: January 2025 to December 2025 (PLFS CY 2025)")
     print(f"person file: {per_path} ({len(per):,} records)")
     print(f"household file: {hh_path} ({len(hh):,} records)")
     print(f"multiplier divisor: /{MULT_DIVISOR} (PLFS stores the multiplier x{MULT_DIVISOR})")
@@ -348,21 +362,13 @@ def main() -> None:
     # shares inside each cut are preserved. The national target applies to
     # the all/all cut; the same factor then scales every other cell.
     weighted_total = float(workers["weight"].sum())
-    if args.total_workers is None:
-        factor = 1.0
-        print(
-            "WARNING: --total-workers not given; worker counts are NOT rescaled. "
-            "The scaling factor is set to 1.0.",
-            file=sys.stderr,
-        )
-    else:
-        if args.total_workers <= 0:
-            fail("--total-workers must be positive")
-        if weighted_total <= 0:
-            fail("weighted worker total is zero; cannot rescale")
-        factor = args.total_workers / weighted_total
-        print(f"national worker estimate (raw weighted): {weighted_total:,.0f}")
-        print(f"target workers: {args.total_workers:,.0f}")
+    if args.total_workers <= 0:
+        fail("--total-workers must be positive")
+    if weighted_total <= 0:
+        fail("weighted worker total is zero; cannot rescale")
+    factor = args.total_workers / weighted_total
+    print(f"national worker estimate (raw weighted): {weighted_total:,.0f}")
+    print(f"target workers: {args.total_workers:,.0f}")
     print(f"scaling factor: {factor:.6f}")
 
     frame = pd.concat(
@@ -381,7 +387,7 @@ def main() -> None:
     frame.loc[thin, ["earnings_median", "education_rank_median"]] = np.nan
 
     frame["median_monthly_earnings_inr"] = frame["earnings_median"].apply(
-        lambda v: int(round(v)) if not np.isnan(v) else None
+        lambda v: round(v) if not np.isnan(v) else None
     )
     frame["education_median"] = frame["education_rank_median"].apply(
         lambda v: RANK_TO_LABEL[int(v)] if not np.isnan(v) else None

@@ -65,13 +65,13 @@ def find_file(raw_dir, match):
                 candidates.append(os.path.join(root, name))
     if not candidates:
         raise FileNotFoundError(
-            "Required file matching %r not found under %s. "
-            "Expected %s data from the PLFS 2025 annual release." % (match, raw_dir, match)
+            f"Required file matching {match!r} not found under {raw_dir}. "
+            f"Expected {match} data from the PLFS 2025 annual release."
         )
     if len(candidates) > 1:
         raise FileNotFoundError(
-            "More than one file matches %r under %s: %s"
-            % (match, raw_dir, ", ".join(candidates))
+            f"More than one file matches {match!r} under {raw_dir}: "
+            f"{', '.join(candidates)}"
         )
     return candidates[0]
 
@@ -90,27 +90,27 @@ def lowercase_columns(frame):
 
 def process(entry, args):
     path = find_file(args.raw_dir, entry["match"])
-    print("Reading %s file: %s" % (entry["kind"], path))
+    print(f"Reading {entry['kind']} file: {path}")
     try:
         frame = read_csv(path)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - wrap any reader failure with context
         raise RuntimeError(
-            "Could not read the %s file %s. It may be corrupt or not a CSV. "
-            "Original error: %s" % (entry["kind"], path, exc)
+            f"Could not read the {entry['kind']} file {path}. "
+            f"It may be corrupt or not a CSV. Original error: {exc}"
         )
     frame = lowercase_columns(frame)
 
     rows, cols = frame.shape
-    print("  %s file: %d rows, %d columns" % (entry["kind"], rows, cols))
+    print(f"  {entry['kind']} file: {rows} rows, {cols} columns")
     if rows != entry["records"]:
         print(
-            "  WARNING: expected %d rows for the %s file, found %d."
-            % (entry["records"], entry["kind"], rows)
+            f"  WARNING: expected {entry['records']} rows for the {entry['kind']} file, "
+            f"found {rows}."
         )
 
     missing = [name for name in entry["required"] if name not in frame.columns]
     if missing:
-        print("  WARNING: required variables not found: %s" % ", ".join(missing))
+        print(f"  WARNING: required variables not found: {', '.join(missing)}")
     else:
         print("  All required variables present.")
 
@@ -118,11 +118,11 @@ def process(entry, args):
     out_path = os.path.join(args.out_dir, entry["out_name"])
     try:
         frame.to_parquet(out_path, index=False)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - wrap any writer failure with context
         raise RuntimeError(
-            "Could not write %s. Original error: %s" % (out_path, exc)
+            f"Could not write {out_path}. Original error: {exc}"
         )
-    print("  Wrote %s" % out_path)
+    print(f"  Wrote {out_path}")
 
 
 def main():

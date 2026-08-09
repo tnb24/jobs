@@ -12,13 +12,6 @@ wheels/
 # Secrets
 .env
 
-# Parsed markdown (reproducible via process.py)
-pages/
-
-# Embeddings (unused in final visualization)
-embed.py
-embeddings.json
-
 # macOS
 .DS_Store
 

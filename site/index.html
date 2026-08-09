@@ -240,7 +240,7 @@ canvas#canvas {
 <div id="header">
   <div class="intro">
     <h1>India Job Market Visualizer</h1>
-    <p>This is a research tool that visualizes <b id="introOcc">&mdash;</b> occupations from the <a href="https://microdata.gov.in/NADA/index.php/catalog/284">PLFS</a> &mdash; the Periodic Labour Force Survey, India's official employment survey &mdash; covering the period <b id="introPeriod">&mdash;</b>. Each rectangle is an occupation (a 3-digit NCO-2015 minor group), its <b>area</b> is proportional to total employment, and rectangles are grouped by NCO division. <b>Color</b> shows the selected metric: AI exposure, median monthly earnings, education level of workers, or female share. Hover any tile for details. This is not a report, a paper, or a serious economic publication; it is a development tool for exploring PLFS data visually.</p>
+    <p>This is a research tool that visualizes <b id="introOcc">&mdash;</b> occupations from the <a href="https://microdata.gov.in/NADA/index.php/catalog/284">PLFS</a> &mdash; the Periodic Labour Force Survey, India's official employment survey &mdash; covering the period <b id="introPeriod">&mdash;</b>. Each rectangle is an occupation (a 3-digit NCO-2015 minor group), its <b>area</b> is proportional to total employment, and rectangles are grouped by NCO division. <b>Color</b> shows the selected metric: median monthly earnings, education level of workers, AI exposure, or female share. Hover any tile for details. This is not a report, a paper, or a serious economic publication; it is a development tool for exploring PLFS data visually.</p>
     <p id="metaLine"></p>
     <details>
       <summary>How the AI exposure score is estimated</summary>
@@ -261,9 +261,9 @@ The India rubric also weighs the cost of automation against the prevailing local
     <div class="stat-section">
       <h3>Layer</h3>
       <div class="color-toggle" id="colorToggle">
-        <button data-mode="exposure" class="active">AI Exposure</button>
-        <button data-mode="earnings">Median Earnings</button>
+        <button data-mode="earnings" class="active">Median Earnings</button>
         <button data-mode="education">Education Level</button>
+        <button data-mode="exposure">AI Exposure</button>
         <button data-mode="female">Female Share</button>
       </div>
     </div>
@@ -330,7 +330,7 @@ The India rubric also weighs the cost of automation against the prevailing local
 
 // ── Color scales ────────────────────────────────────────────────────────
 
-let colorMode = "exposure";
+let colorMode = "earnings";
 let cutSector = "all";
 let cutSex = "all";
 

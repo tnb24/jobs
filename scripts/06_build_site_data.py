@@ -8,6 +8,7 @@ data/scores_in.json. Writes site/data.json with the exact top level shape
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -168,7 +169,7 @@ def to_number(value: Any) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return None if value != value else float(value)
+        return None if math.isnan(value) else float(value)
     text = str(value).strip()
     if text.lower() in NA_WORDS:
         return None
@@ -181,7 +182,7 @@ def to_number(value: Any) -> float | None:
 def to_str(value: Any) -> str | None:
     if value is None:
         return None
-    if isinstance(value, float) and value != value:
+    if isinstance(value, float) and math.isnan(value):
         return None
     text = str(value).strip()
     return text or None
@@ -191,7 +192,7 @@ def to_int(value: Any) -> int | None:
     number = to_number(value)
     if number is None:
         return None
-    return int(round(number))
+    return round(number)
 
 
 def to_bool(value: Any) -> bool | None:

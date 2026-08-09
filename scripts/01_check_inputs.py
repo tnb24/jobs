@@ -52,31 +52,31 @@ def main():
 
     files = scan(args.raw_dir)
 
-    print("Files found under %s:" % args.raw_dir)
+    print(f"Files found under {args.raw_dir}:")
     if files:
         for entry in files:
-            print("%-68s %9.2f MB  %s" % (entry["path"], entry["size_mb"], entry["kind"]))
+            print(f"{entry['path']:<68} {entry['size_mb']:9.2f} MB  {entry['kind']}")
     else:
         print("  (none)")
 
     print()
     print("Expected record counts:")
     for entry in EXPECTED_FILES:
-        print("  %-10s %s: %d records" % (entry["kind"], entry["match"], entry["records"]))
+        print(f"  {entry['kind']:<10} {entry['match']}: {entry['records']} records")
 
     missing = [e for e in EXPECTED_FILES if not any(f["kind"] == e["kind"] for f in files)]
     if missing:
         kinds = ", ".join(e["kind"] for e in missing)
         found_names = "none" if not files else ", ".join(f["path"] for f in files)
         print()
-        print("ERROR: missing required file(s): %s" % kinds)
+        print(f"ERROR: missing required file(s): {kinds}")
         print("Expected a file matching chhv12025 and a file matching cperv12025")
-        print("under %s. Found: %s." % (args.raw_dir, found_names))
+        print(f"under {args.raw_dir}. Found: {found_names}.")
         print()
         print("Download the single PLFS 2025 archive from the catalog page:")
-        print("  %s" % CATALOG_URL)
+        print(f"  {CATALOG_URL}")
         print("A registered account on microdata.gov.in may be required.")
-        print("Then unzip the archive into %s." % args.raw_dir)
+        print(f"Then unzip the archive into {args.raw_dir}.")
         sys.exit(1)
 
     print()

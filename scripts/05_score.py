@@ -9,6 +9,7 @@ import argparse
 import asyncio
 import csv
 import json
+import math
 import os
 import random
 import re
@@ -125,7 +126,7 @@ def to_number(value: Any) -> float | None:
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, (int, float)):
-        return None if value != value else float(value)
+        return None if math.isnan(value) else float(value)
     text = str(value).strip()
     if not text or text.lower() in ("nan", "null", "none", "na"):
         return None
@@ -146,7 +147,7 @@ def format_earnings(value: Any) -> str:
     number = to_number(value)
     if number is None:
         return "Not available"
-    return f"INR {int(round(number)):,}"
+    return f"INR {round(number):,}"
 
 
 def format_status_mix(value: Any) -> str:
