@@ -21,3 +21,7 @@ embeddings.json
 
 # macOS
 .DS_Store
+
+# PLFS unit-level microdata (login-gated, ~GB, not redistributable)
+data/plfs/raw/
+data/plfs/*.parquet
