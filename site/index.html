@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>US Job Market Visualizer</title>
+<title>India Job Market Visualizer</title>
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -45,20 +45,12 @@ body {
   gap: 14px;
   flex-wrap: wrap;
 }
-.intro h1 a {
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--fg2);
-  text-decoration: none;
-}
-.intro h1 a:hover { text-decoration: underline; }
 .intro p {
   font-size: 15px;
   line-height: 1.6;
   color: var(--fg2);
   margin-bottom: 8px;
 }
-.intro a { color: var(--fg2); }
 .intro strong, .intro b { color: var(--fg); font-weight: 600; }
 
 .intro details { margin: 10px 0; }
@@ -75,8 +67,7 @@ body {
   border: 1px solid rgba(255,255,255,0.06);
   border-radius: 6px;
   padding: 12px 16px;
-  font-family: 'SF Mono', 'Menlo', 'Consolas', monospace;
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--fg2);
   max-height: 300px;
@@ -120,7 +111,7 @@ body {
 .tier-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
 .tier-color { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
 .tier-name { flex: 1; color: var(--fg2); white-space: nowrap; }
-.tier-jobs { text-align: right; white-space: nowrap; }
+.tier-workers { text-align: right; white-space: nowrap; }
 .tier-pct { text-align: right; width: 30px; color: var(--fg2); font-size: 11px; }
 
 .histogram { display: flex; align-items: flex-end; gap: 2px; height: 54px; }
@@ -129,10 +120,10 @@ body {
 
 .hbar-chart { display: flex; flex-direction: column; gap: 3px; }
 .hbar-row { display: flex; align-items: center; gap: 6px; font-size: 12px; }
-.hbar-label { width: 72px; flex-shrink: 0; color: var(--fg2); font-size: 11px; text-align: right; }
+.hbar-label { width: 100px; flex-shrink: 0; color: var(--fg2); font-size: 11px; text-align: right; }
 .hbar-track { flex: 1; height: 12px; background: rgba(255,255,255,0.04); border-radius: 2px; overflow: hidden; min-width: 36px; }
 .hbar-fill { height: 100%; border-radius: 2px; }
-.hbar-val { width: 30px; flex-shrink: 0; font-size: 11px; color: var(--fg); text-align: right; }
+.hbar-val { width: 74px; flex-shrink: 0; font-size: 11px; color: var(--fg); text-align: right; }
 
 .controls-row {
   display: flex;
@@ -175,6 +166,21 @@ body {
 }
 .gradient-legend canvas { border-radius: 2px; }
 
+.hatch-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--fg2);
+}
+.hatch-sample {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+  flex-shrink: 0;
+  background: repeating-linear-gradient(45deg, rgba(0,0,0,0) 0 3px, rgba(0,0,0,0.35) 3px 4px), #8a8a94;
+}
+
 canvas#canvas {
   display: block;
   cursor: default;
@@ -189,7 +195,7 @@ canvas#canvas {
   padding: 12px 16px;
   font-size: 13px;
   line-height: 1.5;
-  max-width: 340px;
+  max-width: 360px;
   opacity: 0;
   transition: opacity 0.12s;
   z-index: 20;
@@ -202,6 +208,30 @@ canvas#canvas {
 #tooltip .tt-stats .label { color: var(--fg2); }
 #tooltip .tt-stats .value { color: var(--fg); text-align: right; }
 #tooltip .tt-rationale { font-size: 11px; color: var(--fg2); margin-top: 8px; line-height: 1.4; border-top: 1px solid rgba(255,255,255,0.06); padding-top: 8px; }
+
+.caveats {
+  margin: 18px 28px 0;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+}
+.caveats h3 {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--fg2);
+  margin-bottom: 8px;
+}
+.caveats ul { list-style: none; }
+.caveats li {
+  font-size: 12px;
+  color: var(--fg2);
+  line-height: 1.7;
+}
+.caveats li::before {
+  content: "\2014 ";
+  color: rgba(255,255,255,0.3);
+}
 </style>
 </head>
 <body>
@@ -209,72 +239,84 @@ canvas#canvas {
 <div id="wrapper">
 <div id="header">
   <div class="intro">
-    <h1>US Job Market Visualizer <a href="https://github.com/karpathy/jobs">GitHub</a></h1>
-    <p>This is a research tool that visualizes <b>342 occupations</b> from the <a href="https://www.bls.gov/ooh/">Bureau of Labor Statistics Occupational Outlook Handbook</a>, covering <b>143M jobs</b> across the US economy. Each rectangle's <b>area</b> is proportional to total employment. <b>Color</b> shows the selected metric &mdash; toggle between BLS projected growth outlook, median pay, education requirements, and AI exposure. Click any tile to view its full BLS page. This is not a report, a paper, or a serious economic publication &mdash; it is a development tool for exploring BLS data visually.</p>
-    <p><b>LLM-powered coloring:</b> The <a href="https://github.com/karpathy/jobs">source code</a> includes scrapers, parsers, and a pipeline for writing custom LLM prompts to score and color occupations by any criteria. You write a prompt, the LLM scores each occupation, and the treemap colors accordingly. The "Digital AI Exposure" option is one example &mdash; it estimates how much current AI (which is primarily digital) will reshape each occupation. But you could write a different prompt for any question &mdash; e.g. exposure to humanoid robotics, offshoring risk, climate impact &mdash; and re-run the pipeline to get a different coloring.</p>
+    <h1>India Job Market Visualizer</h1>
+    <p>This is a research tool that visualizes <b id="introOcc">&mdash;</b> occupations from the <a href="https://microdata.gov.in/NADA/index.php/catalog/284">PLFS</a> &mdash; the Periodic Labour Force Survey, India's official employment survey &mdash; covering the period <b id="introPeriod">&mdash;</b>. Each rectangle is an occupation (a 3-digit NCO-2015 minor group), its <b>area</b> is proportional to total employment, and rectangles are grouped by NCO division. <b>Color</b> shows the selected metric: AI exposure, median monthly earnings, education level of workers, or female share. Hover any tile for details. This is not a report, a paper, or a serious economic publication; it is a development tool for exploring PLFS data visually.</p>
+    <p id="metaLine"></p>
     <details>
-      <summary>View the Digital AI Exposure scoring prompt (example)</summary>
-      <div class="prompt-box">You are an expert analyst evaluating how exposed different occupations are to AI. You will be given a detailed description of an occupation from the Bureau of Labor Statistics.
+      <summary>How the AI exposure score is estimated</summary>
+      <div class="prompt-box">A language model reads the official NCO-2015 description of each 3-digit occupation group, the titles of its 4-digit unit groups, its status mix, and its informality share. It rates exposure on a 0 to 10 scale:
 
-Rate the occupation's overall AI Exposure on a scale from 0 to 10.
+- 0-1: almost entirely physical or hands-on work. AI has little effect.
+- 2-3: mostly physical or interpersonal work. AI helps with peripheral tasks only.
+- 4-5: a mix of physical and knowledge work. AI assists with some parts.
+- 6-7: predominantly knowledge work. AI tools are already useful.
+- 8-9: almost entirely digital work. The occupation faces major restructuring.
+- 10: routine information processing that AI can already do.
 
-AI Exposure measures: how much will AI reshape this occupation? Consider both direct effects (AI automating tasks currently done by humans) and indirect effects (AI making each worker so productive that fewer are needed).
-
-A key signal is whether the job's work product is fundamentally digital. If the job can be done entirely from a home office on a computer — writing, coding, analyzing, communicating — then AI exposure is inherently high (7+), because AI capabilities in digital domains are advancing rapidly. Even if today's AI can't handle every aspect of such a job, the trajectory is steep and the ceiling is very high. Conversely, jobs requiring physical presence, manual skill, or real-time human interaction in the physical world have a natural barrier to AI exposure.
-
-Use these anchors to calibrate your score:
-
-- 0–1: Minimal exposure. The work is almost entirely physical, hands-on, or requires real-time human presence in unpredictable environments. AI has essentially no impact on daily work. Examples: roofer, landscaper, commercial diver.
-
-- 2–3: Low exposure. Mostly physical or interpersonal work. AI might help with minor peripheral tasks (scheduling, paperwork) but doesn't touch the core job. Examples: electrician, plumber, firefighter, dental hygienist.
-
-- 4–5: Moderate exposure. A mix of physical/interpersonal work and knowledge work. AI can meaningfully assist with the information-processing parts but a substantial share of the job still requires human presence. Examples: registered nurse, police officer, veterinarian.
-
-- 6–7: High exposure. Predominantly knowledge work with some need for human judgment, relationships, or physical presence. AI tools are already useful and workers using AI may be substantially more productive. Examples: teacher, manager, accountant, journalist.
-
-- 8–9: Very high exposure. The job is almost entirely done on a computer. All core tasks — writing, coding, analyzing, designing, communicating — are in domains where AI is rapidly improving. The occupation faces major restructuring. Examples: software developer, graphic designer, translator, data analyst, paralegal, copywriter.
-
-- 10: Maximum exposure. Routine information processing, fully digital, with no physical component. AI can already do most of it today. Examples: data entry clerk, telemarketer.
-
-Respond with ONLY a JSON object in this exact format, no other text:
-{"exposure": &lt;0-10&gt;, "rationale": "&lt;2-3 sentences explaining the key factors&gt;"}</div>
+The India rubric also weighs the cost of automation against the prevailing local wage and the share of informal work in the group. Scores are model estimates, not predictions of job loss.</div>
     </details>
-    <p><b>Caveat on Digital AI Exposure scores:</b> These are rough LLM estimates, not rigorous predictions. A high score does not predict the job will disappear. Software developers score 9/10 because AI is transforming their work &mdash; but demand for software could easily <em>grow</em> as each developer becomes more productive. The score does not account for demand elasticity, latent demand, regulatory barriers, or social preferences for human workers. Many high-exposure jobs will be reshaped, not replaced.</p>
   </div>
 
   <div class="controls-row">
     <div class="stat-section">
       <h3>Layer</h3>
       <div class="color-toggle" id="colorToggle">
-        <button data-mode="outlook" class="active">BLS Outlook</button>
-        <button data-mode="pay">Median Pay</button>
-        <button data-mode="education">Education</button>
-        <button data-mode="exposure">Digital AI Exposure</button>
+        <button data-mode="exposure" class="active">AI Exposure</button>
+        <button data-mode="earnings">Median Earnings</button>
+        <button data-mode="education">Education Level</button>
+        <button data-mode="female">Female Share</button>
       </div>
     </div>
     <div class="gradient-legend">
-      <span id="legendLow">Declining</span>
+      <span id="legendLow">Low</span>
       <canvas id="gradientLegend" width="80" height="8"></canvas>
-      <span id="legendHigh">Growing</span>
+      <span id="legendHigh">High</span>
+    </div>
+    <span class="hatch-note"><span class="hatch-sample"></span>hatched = low confidence (small sample)</span>
+    <div class="stat-section">
+      <h3>Sector</h3>
+      <div class="color-toggle" id="sectorToggle">
+        <button data-cut="all" class="active">All</button>
+        <button data-cut="rural">Rural</button>
+        <button data-cut="urban">Urban</button>
+      </div>
+    </div>
+    <div class="stat-section">
+      <h3>Gender</h3>
+      <div class="color-toggle" id="sexToggle">
+        <button data-cut="all" class="active">All</button>
+        <button data-cut="female">Female</button>
+        <button data-cut="male">Male</button>
+      </div>
     </div>
   </div>
 
   <div class="stats-row">
     <div class="stat-section">
-      <h3>Total jobs</h3>
-      <div class="stat-big" id="statTotalJobs">&mdash;</div>
+      <h3>Total workers</h3>
+      <div class="stat-big" id="statTotalWorkers">&mdash;</div>
+      <div class="stat-label">current cut</div>
     </div>
     <div class="stat-section" id="block2"></div>
     <div class="stat-section" id="block3"></div>
     <div class="stat-section" id="block4"></div>
     <div class="stat-section" id="block5"></div>
     <div class="stat-section" id="block6"></div>
-    <div class="stat-section" id="block7"></div>
-    <div class="stat-section" id="block8"></div>
   </div>
 </div>
 
 <canvas id="canvas"></canvas>
+
+<div class="caveats">
+  <h3>Caveats</h3>
+  <ul>
+    <li>This is not an official statistic.</li>
+    <li>It shows one period. It shows no trend and no projection.</li>
+    <li>It reports the education workers hold, not the education a job requires.</li>
+    <li>Self-employment earnings overstate labour income.</li>
+    <li>Exposure scores are model estimates, not predictions of job loss.</li>
+  </ul>
+</div>
 </div>
 
 <div id="tooltip">
@@ -288,7 +330,9 @@ Respond with ONLY a JSON object in this exact format, no other text:
 
 // ── Color scales ────────────────────────────────────────────────────────
 
-let colorMode = "outlook";
+let colorMode = "exposure";
+let cutSector = "all";
+let cutSex = "all";
 
 function boostContrast(t) {
   const c = (t - 0.5) * 2;
@@ -313,73 +357,158 @@ function greenRedCSS(t, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-const EDU_LEVELS = [
-  "No formal educational credential",
-  "High school diploma or equivalent",
-  "Postsecondary nondegree award",
-  "Some college, no degree",
-  "Associate's degree",
-  "Bachelor's degree",
-  "Master's degree",
-  "Doctoral or professional degree",
-];
+const GREY = (a) => `rgba(128,128,128,${a})`;
 
-// Color for a normalized value (0=green, 1=red). Flip for "good=green" metrics.
-function outlookColor(v, a) {
-  if (v == null) return `rgba(128,128,128,${a})`;
-  return greenRedCSS(1 - Math.max(0, Math.min(1, (v + 12) / 24)), a);
+function isMissing(v) { return v == null || v === ""; }
+
+const EARN_MIN = 3000;
+const EARN_MAX = 200000;
+
+function expColor(v, a) {
+  if (isMissing(v)) return GREY(a);
+  return greenRedCSS(Math.max(0, Math.min(1, v / 10)), a);
 }
-function payColor(v, a) {
-  if (v == null) return `rgba(128,128,128,${a})`;
-  const t = 1 - (Math.log(Math.max(25000, Math.min(250000, v))) - Math.log(25000)) / (Math.log(250000) - Math.log(25000));
+function earnColor(v, a) {
+  if (isMissing(v)) return GREY(a);
+  const t = 1 - (Math.log(Math.max(EARN_MIN, Math.min(EARN_MAX, v))) - Math.log(EARN_MIN)) / (Math.log(EARN_MAX) - Math.log(EARN_MIN));
   return greenRedCSS(t, a);
 }
 function eduColor(idx, a) {
-  if (idx < 0) return `rgba(128,128,128,${a})`;
+  if (idx < 0) return GREY(a);
   return greenRedCSS(1 - idx / (EDU_LEVELS.length - 1), a);
 }
-function exposureColor(v, a) {
-  if (v == null) return `rgba(128,128,128,${a})`;
-  return greenRedCSS(v / 10, a);
+function femaleColor(v, a) {
+  if (isMissing(v)) return GREY(a);
+  return greenRedCSS(1 - Math.max(0, Math.min(1, v)), a);
+}
+
+function earningScalePct(v) {
+  if (isMissing(v)) return 0;
+  const t = (Math.log(Math.max(EARN_MIN, Math.min(EARN_MAX, v))) - Math.log(EARN_MIN)) / (Math.log(EARN_MAX) - Math.log(EARN_MIN));
+  return Math.max(0, Math.min(100, t * 100));
 }
 
 function tileColorCSS(d, alpha) {
-  if (colorMode === "exposure") return exposureColor(d.exposure, alpha);
-  if (colorMode === "outlook") return outlookColor(d.outlook, alpha);
-  if (colorMode === "pay") return payColor(d.pay, alpha);
-  if (colorMode === "education") {
-    return eduColor(EDU_LEVELS.indexOf(d.education), alpha);
-  }
-  return `rgba(128,128,128,${alpha})`;
+  if (colorMode === "exposure") return expColor(d.exposure_in, alpha);
+  if (colorMode === "earnings") return earnColor(d.median_monthly_earnings_inr, alpha);
+  if (colorMode === "education") return eduColor(resolveEdu(d.education_median), alpha);
+  if (colorMode === "female") return femaleColor(d.female_share, alpha);
+  return GREY(alpha);
 }
 
+// ── Education levels (PLFS general education levels) ────────────────────
+
+const EDU_LEVELS = [
+  { name: "Not literate", short: "Not literate" },
+  { name: "Literate without formal schooling", short: "Lit. no formal" },
+  { name: "Below primary", short: "Below primary" },
+  { name: "Primary", short: "Primary" },
+  { name: "Middle", short: "Middle" },
+  { name: "Secondary", short: "Secondary" },
+  { name: "Higher secondary", short: "Higher sec." },
+  { name: "Diploma/Certificate course", short: "Diploma" },
+  { name: "Graduate", short: "Graduate" },
+  { name: "Post graduate and above", short: "Post grad+" },
+];
+
+const eduIndex = new Map();
+
+function resolveEdu(v) {
+  if (isMissing(v)) return -1;
+  if (eduIndex.has(v)) return eduIndex.get(v);
+  const s = String(v).toLowerCase();
+  let i = EDU_LEVELS.findIndex(e => e.name.toLowerCase() === s);
+  if (i < 0) i = EDU_LEVELS.findIndex(e => s.includes(e.name.toLowerCase()));
+  if (i < 0) {
+    EDU_LEVELS.push({ name: String(v), short: String(v).slice(0, 14) });
+    i = EDU_LEVELS.length - 1;
+  }
+  eduIndex.set(v, i);
+  return i;
+}
+
+function eduShort(v) {
+  const i = resolveEdu(v);
+  return i < 0 ? "" : EDU_LEVELS[i].short;
+}
+
+// ── Formatting, India specific ──────────────────────────────────────────
+
+// Indian grouping: last 3 digits together, then groups of 2.
+function formatIndian(n) {
+  if (n == null) return "\u2014";
+  let s = String(Math.round(n));
+  if (s.length <= 3) return s;
+  const last3 = s.slice(-3);
+  let rest = s.slice(0, -3);
+  const parts = [];
+  while (rest.length > 2) { parts.unshift(rest.slice(-2)); rest = rest.slice(0, -2); }
+  if (rest.length > 0) parts.unshift(rest);
+  return parts.join(",") + "," + last3;
+}
+
+function trimZeroes(s) { return s.replace(/\.?0+$/, ""); }
+
+// Worker counts with lakh and crore labels. 1 lakh = 100000, 1 crore = 10000000.
+function formatWorkers(n) {
+  if (n == null) return "\u2014";
+  if (n >= 1e7) return trimZeroes((n / 1e7).toFixed(2)) + " crore";
+  if (n >= 1e5) return trimZeroes((n / 1e5).toFixed(2)) + " lakh";
+  return formatIndian(n);
+}
+
+function formatMonthlyRs(n, short) {
+  if (n == null) return "\u2014";
+  return "Rs " + formatIndian(n) + (short ? " / mo" : " / month");
+}
+
+function formatPct(v, digits) {
+  if (v == null) return "\u2014";
+  const d = digits == null ? 0 : digits;
+  return (v * 100).toFixed(d) + "%";
+}
+
+function pct01(x) { return Math.max(0, Math.min(100, x * 100)); }
+
+// Layers meta for the legend.
+const LEGEND_CONFIG = {
+  exposure:  { low: "Low", high: "High" },
+  earnings:  { low: "Rs 3,000", high: "Rs 2,00,000" },
+  education: { low: null, high: null },
+  female:    { low: "0%", high: "100%" },
+};
+
+const EXP_TIERS = [
+  { label: "Minimal (0\u20131)", short: "Minimal", lo: 0, hi: 1, mid: 0.5 },
+  { label: "Low (2\u20133)", short: "Low", lo: 2, hi: 3, mid: 2.5 },
+  { label: "Moderate (4\u20135)", short: "Moderate", lo: 4, hi: 5, mid: 4.5 },
+  { label: "High (6\u20137)", short: "High", lo: 6, hi: 7, mid: 6.5 },
+  { label: "Very high (8\u201310)", short: "Very high", lo: 8, hi: 10, mid: 9 },
+];
+
+const EARN_BANDS = [
+  { short: "Rs 0\u20135K", min: 0, max: 5000, mid: 3000 },
+  { short: "Rs 5\u201310K", min: 5000, max: 10000, mid: 7500 },
+  { short: "Rs 10\u201320K", min: 10000, max: 20000, mid: 15000 },
+  { short: "Rs 20\u201340K", min: 20000, max: 40000, mid: 30000 },
+  { short: "Rs 40K+", min: 40000, max: Infinity, mid: 60000 },
+];
+
+const FEM_BANDS = [
+  { short: "0\u201320%", min: 0, max: 20, mid: 10 },
+  { short: "20\u201340%", min: 20, max: 40, mid: 30 },
+  { short: "40\u201360%", min: 40, max: 60, mid: 50 },
+  { short: "60\u201380%", min: 60, max: 80, mid: 70 },
+  { short: "80\u2013100%", min: 80, max: 100.001, mid: 90 },
+];
+
 function tileSubInfo(r) {
-  if (colorMode === "exposure") {
-    return (r.exposure != null ? r.exposure + "/10" : "") +
-           (r.jobs ? " \u00b7 " + formatNumber(r.jobs) + " jobs" : "");
-  }
-  if (colorMode === "outlook") {
-    const o = r.outlook != null ? (r.outlook > 0 ? "+" : "") + r.outlook + "%" : "";
-    return o + (r.jobs ? " \u00b7 " + formatNumber(r.jobs) + " jobs" : "");
-  }
-  if (colorMode === "pay") {
-    return (r.pay != null ? formatPay(r.pay) : "") +
-           (r.jobs ? " \u00b7 " + formatNumber(r.jobs) + " jobs" : "");
-  }
-  if (colorMode === "education") {
-    const short = {
-      "No formal educational credential": "No formal",
-      "High school diploma or equivalent": "HS diploma",
-      "Postsecondary nondegree award": "Postsecondary",
-      "Some college, no degree": "Some college",
-      "Associate's degree": "Associate's",
-      "Bachelor's degree": "Bachelor's",
-      "Master's degree": "Master's",
-      "Doctoral or professional degree": "Doctoral/Prof",
-    }[r.education] || "";
-    return short + (r.jobs ? " \u00b7 " + formatNumber(r.jobs) + " jobs" : "");
-  }
-  return "";
+  let value = "";
+  if (colorMode === "exposure") value = !isMissing(r.exposure_in) ? r.exposure_in + "/10" : "";
+  else if (colorMode === "earnings") value = formatMonthlyRs(r.median_monthly_earnings_inr, true);
+  else if (colorMode === "education") value = eduShort(r.education_median);
+  else if (colorMode === "female") value = formatPct(r.female_share);
+  return value + " \u00b7 " + formatWorkers(r.workers) + " workers";
 }
 
 // ── Squarified treemap layout ──────────────────────────────────────────
@@ -434,9 +563,17 @@ function worstAspect(row, rowSum, side, totalArea, availableExtent) {
   return worst;
 }
 
+// ── Data + cut selection ────────────────────────────────────────────────
+
+let meta = {};
+let rows = [];
+
+function view() {
+  return rows.filter(d => d.cut_sector === cutSector && d.cut_sex === cutSex);
+}
+
 // ── Rendering ──────────────────────────────────────────────────────────
 
-let data = [];
 let rects = [];
 let hovered = null;
 const canvas = document.getElementById("canvas");
@@ -446,25 +583,40 @@ const MARGIN = 12, GAP = 1.5;
 
 function layout() {
   const wrapper = document.getElementById("wrapper");
-  const headerH = document.getElementById("header").offsetHeight;
   const w = wrapper.clientWidth;
   const h = Math.round(w * 3 / 4);
   canvas.width = w * dpr; canvas.height = h * dpr;
   canvas.style.width = w + "px"; canvas.style.height = h + "px";
   const tx = MARGIN, ty = MARGIN, tw = w - MARGIN * 2, th = h - MARGIN * 2;
-  const byCategory = {};
-  for (const d of data) { if (!byCategory[d.category]) byCategory[d.category] = []; byCategory[d.category].push(d); }
-  const categories = Object.keys(byCategory).map(cat => ({
-    cat, items: byCategory[cat].sort((a, b) => (b.jobs || 0) - (a.jobs || 0)),
-    value: byCategory[cat].reduce((s, d) => s + (d.jobs || 1), 0),
+  const byDivision = {};
+  for (const d of view()) {
+    const key = String(d.division);
+    if (!byDivision[key]) byDivision[key] = [];
+    byDivision[key].push(d);
+  }
+  const divisions = Object.keys(byDivision).map(key => ({
+    key, items: byDivision[key].sort((a, b) => (b.workers || 0) - (a.workers || 0)),
+    value: byDivision[key].reduce((s, d) => s + (d.workers || 1), 0),
   })).sort((a, b) => b.value - a.value);
-  const catRects = squarify(categories, tx, ty, tw, th);
+  const divRects = squarify(divisions, tx, ty, tw, th);
   rects = [];
-  for (const cr of catRects) {
-    const items = cr.items.map(d => ({ ...d, value: d.jobs || 1 }));
-    const innerRects = squarify(items, cr.rx + GAP, cr.ry + GAP, cr.rw - GAP * 2, cr.rh - GAP * 2);
+  for (const dr of divRects) {
+    const items = dr.items.map(d => ({ ...d, value: d.workers || 1 }));
+    const innerRects = squarify(items, dr.rx + GAP, dr.ry + GAP, dr.rw - GAP * 2, dr.rh - GAP * 2);
     for (const ir of innerRects) rects.push(ir);
   }
+}
+
+function drawHatch(rx, ry, rw, rh) {
+  ctx.save();
+  ctx.beginPath(); ctx.rect(rx, ry, rw, rh); ctx.clip();
+  ctx.strokeStyle = "rgba(0,0,0,0.35)";
+  ctx.lineWidth = 1.5;
+  const step = 7;
+  for (let x = rx - rh; x < rx + rw; x += step) {
+    ctx.beginPath(); ctx.moveTo(x, ry + rh); ctx.lineTo(x + rh, ry); ctx.stroke();
+  }
+  ctx.restore();
 }
 
 function draw() {
@@ -477,6 +629,7 @@ function draw() {
     if (rw <= 0 || rh <= 0) continue;
     ctx.fillStyle = tileColorCSS(r, isHovered ? 0.8 : 0.5);
     ctx.fillRect(rx, ry, rw, rh);
+    if (r.low_confidence && rw > 2 && rh > 2) drawHatch(rx, ry, rw, rh);
     if (isHovered) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.strokeRect(rx, ry, rw, rh); }
     if (rw > 50 && rh > 18) {
       ctx.save(); ctx.beginPath(); ctx.rect(rx + 4, ry + 2, rw - 8, rh - 4); ctx.clip();
@@ -505,58 +658,63 @@ function hitTest(mx, my) {
   return null;
 }
 
-function formatNumber(n) {
-  if (n == null) return "\u2014";
-  if (n >= 1e6) return (n / 1e6).toFixed(1) + "M";
-  if (n >= 1e3) return Math.round(n / 1e3) + "K";
-  return n.toLocaleString();
-}
-function formatPay(n) { return n == null ? "\u2014" : "$" + n.toLocaleString(); }
-
 function tooltipHighlight(d) {
   if (colorMode === "exposure") {
-    const v = d.exposure;
-    if (v == null) return "";
-    const color = exposureColor(v, 1);
-    return `<span style="color:${color};font-weight:600;">Digital AI Exposure: ${v}/10</span>` +
+    const v = d.exposure_in;
+    if (isMissing(v)) return "";
+    const color = expColor(v, 1);
+    return `<span style="color:${color};font-weight:600;">AI Exposure: ${v}/10</span>` +
       `<div style="margin-top:3px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;">` +
       `<div style="height:100%;width:${v * 10}%;background:${color};border-radius:2px;"></div></div>`;
-  } else if (colorMode === "outlook") {
-    const v = d.outlook;
-    if (v == null) return "";
-    const color = outlookColor(v, 1);
-    return `<span style="color:${color};font-weight:600;">Outlook: ${v > 0 ? '+' : ''}${v}%</span>` +
-      (d.outlook_desc ? ` <span style="color:var(--fg2);">(${d.outlook_desc})</span>` : '') +
+  } else if (colorMode === "earnings") {
+    const v = d.median_monthly_earnings_inr;
+    if (isMissing(v)) return "";
+    const color = earnColor(v, 1);
+    return `<span style="color:${color};font-weight:600;">Median Monthly Earnings: ${formatMonthlyRs(v)}</span>` +
       `<div style="margin-top:3px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;">` +
-      `<div style="height:100%;width:${Math.min(100, Math.max(0, (v + 10) / 30 * 100))}%;background:${color};border-radius:2px;"></div></div>`;
-  } else if (colorMode === "pay") {
-    const v = d.pay;
-    if (v == null) return "";
-    const color = payColor(v, 1);
-    return `<span style="color:${color};font-weight:600;">Median Pay: ${formatPay(v)}</span>` +
-      `<div style="margin-top:3px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;">` +
-      `<div style="height:100%;width:${Math.min(100, v / 150000 * 100)}%;background:${color};border-radius:2px;"></div></div>`;
+      `<div style="height:100%;width:${earningScalePct(v)}%;background:${color};border-radius:2px;"></div></div>`;
   } else if (colorMode === "education") {
-    const edu = d.education || "";
-    const idx = EDU_LEVELS.indexOf(edu);
+    const v = d.education_median;
+    if (isMissing(v)) return "";
+    const idx = resolveEdu(v);
     const color = idx >= 0 ? eduColor(idx, 1) : "var(--fg)";
-    return `<span style="color:${color};font-weight:600;">Education: ${edu || '\u2014'}</span>`;
+    return `<span style="color:${color};font-weight:600;">Education: ${String(v)}</span>`;
+  } else if (colorMode === "female") {
+    const v = d.female_share;
+    if (isMissing(v)) return "";
+    const color = femaleColor(v, 1);
+    return `<span style="color:${color};font-weight:600;">Female Share: ${formatPct(v)}</span>` +
+      `<div style="margin-top:3px;height:4px;background:rgba(255,255,255,0.08);border-radius:2px;">` +
+      `<div style="height:100%;width:${pct01(v)}%;background:${color};border-radius:2px;"></div></div>`;
   }
   return "";
 }
 
 function showTooltip(d, mx, my) {
   const tt = document.getElementById("tooltip");
+  const mix = d.status_mix || {};
   tt.querySelector(".tt-title").textContent = d.title;
   tt.querySelector(".tt-exposure").innerHTML = tooltipHighlight(d);
-  tt.querySelector(".tt-stats").innerHTML = `
-    <span class="label">Median pay</span><span class="value">${formatPay(d.pay)}</span>
-    <span class="label">Jobs (2024)</span><span class="value">${formatNumber(d.jobs)}</span>
-    <span class="label">Outlook</span><span class="value">${d.outlook != null ? d.outlook + '%' : '\u2014'} ${d.outlook_desc ? '(' + d.outlook_desc + ')' : ''}</span>
-    <span class="label">Education</span><span class="value">${d.education || '\u2014'}</span>`;
-  tt.querySelector(".tt-rationale").textContent = colorMode === "exposure" ? (d.exposure_rationale || "") : "";
+  let rows = `
+    <span class="label">NCO code</span><span class="value">${d.nco_code == null ? "\u2014" : d.nco_code}</span>
+    <span class="label">Workers</span><span class="value">${formatWorkers(d.workers)}</span>
+    <span class="label">Median monthly earnings</span><span class="value">${formatMonthlyRs(d.median_monthly_earnings_inr)}</span>
+    <span class="label">Earnings coverage</span><span class="value">${formatPct(d.earnings_coverage)}</span>
+    <span class="label">Education</span><span class="value">${isMissing(d.education_median) ? "\u2014" : d.education_median}</span>
+    <span class="label">Informality share</span><span class="value">${formatPct(d.informality_share)}</span>
+    <span class="label">Self-employed</span><span class="value">${formatPct(mix.self_employed)}</span>
+    <span class="label">Regular</span><span class="value">${formatPct(mix.regular)}</span>
+    <span class="label">Casual</span><span class="value">${formatPct(mix.casual)}</span>
+    <span class="label">Female share</span><span class="value">${formatPct(d.female_share)}</span>
+    <span class="label">Sample (n)</span><span class="value">${d.sample_n == null ? "\u2014" : formatIndian(d.sample_n)}</span>
+    <span class="label">AI exposure</span><span class="value">${isMissing(d.exposure_in) ? "\u2014" : d.exposure_in + "/10"}</span>`;
+  if (d.low_confidence) {
+    rows += `<span class="label">Confidence</span><span class="value" style="color:#e8b94b;">Low \u2014 small sample</span>`;
+  }
+  tt.querySelector(".tt-stats").innerHTML = rows;
+  tt.querySelector(".tt-rationale").textContent = colorMode === "exposure" ? (d.exposure_in_rationale || "") : "";
   let tx = mx + 16, ty = my - 16;
-  if (tx + 340 > window.innerWidth) tx = mx - 356;
+  if (tx + 360 > window.innerWidth) tx = mx - 376;
   if (ty < 10) ty = my + 16;
   if (ty + 200 > window.innerHeight) ty = my - 200;
   tt.style.left = tx + "px"; tt.style.top = ty + "px";
@@ -564,51 +722,67 @@ function showTooltip(d, mx, my) {
 }
 function hideTooltip() { document.getElementById("tooltip").classList.remove("visible"); }
 
-// ── Shared stat data ────────────────────────────────────────────────────
+// ── Shared stat helpers ─────────────────────────────────────────────────
 
-const PAY_BANDS = [
-  { label: "<$35K", min: 0, max: 35000 },
-  { label: "$35\u201350K", min: 35000, max: 50000 },
-  { label: "$50\u201375K", min: 50000, max: 75000 },
-  { label: "$75\u2013100K", min: 75000, max: 100000 },
-  { label: "$100K+", min: 100000, max: Infinity },
-];
+function weightedAvg(metricFn) {
+  let s = 0, w = 0;
+  for (const d of view()) {
+    const v = metricFn(d), k = d.workers || 0;
+    if (v != null && k > 0) { s += v * k; w += k; }
+  }
+  return w > 0 ? s / w : null;
+}
 
-const EDU_GROUPS = [
-  { label: "No degree/HS", match: ["No formal educational credential", "High school diploma or equivalent"] },
-  { label: "Postsec/Assoc", match: ["Postsecondary nondegree award", "Some college, no degree", "Associate's degree"] },
-  { label: "Bachelor's", match: ["Bachelor's degree"] },
-  { label: "Master's", match: ["Master's degree"] },
-  { label: "Doctoral/Prof", match: ["Doctoral or professional degree"] },
-];
+function workerCounts(filterFn) {
+  let c = 0;
+  for (const d of view()) if (filterFn(d)) c += (d.workers || 0);
+  return c;
+}
 
-const OUTLOOK_TIERS = [
-  { label: "Declining (<0%)", min: -Infinity, max: -1 },
-  { label: "Slow (0\u20133%)", min: 0, max: 3 },
-  { label: "Average (4\u20137%)", min: 4, max: 7 },
-  { label: "Fast (8\u201314%)", min: 8, max: 14 },
-  { label: "Much faster (15%+)", min: 15, max: Infinity },
-];
-
-// Weighted avg of metric across a set of group filters
-function weightedAvgByGroups(groups, filterFn, metricFn) {
-  return groups.map(g => {
-    let wS = 0, wC = 0;
-    for (const d of data) {
-      const v = metricFn(d);
-      if (v != null && d.jobs && filterFn(d, g)) { wS += v * d.jobs; wC += d.jobs; }
+function eduGroupAvg(metricFn) {
+  return EDU_LEVELS.map((e, i) => {
+    let s = 0, w = 0;
+    for (const d of view()) {
+      if (resolveEdu(d.education_median) !== i) continue;
+      const v = metricFn(d), k = d.workers || 0;
+      if (v != null && k > 0) { s += v * k; w += k; }
     }
-    return { ...g, avg: wC > 0 ? wS / wC : 0, jobs: wC };
+    return { label: e.short, avg: w > 0 ? s / w : null };
   });
 }
 
-// Render helpers
-function renderTiers(tiers, totalJobs) {
+function earnGroupAvg(metricFn) {
+  return EARN_BANDS.map(b => {
+    let s = 0, w = 0;
+    for (const d of view()) {
+      const v = d.median_monthly_earnings_inr;
+      if (isMissing(v) || v < b.min || v >= b.max) continue;
+      const mv = metricFn(d), k = d.workers || 0;
+      if (mv != null && k > 0) { s += mv * k; w += k; }
+    }
+    return { label: b.short, avg: w > 0 ? s / w : null };
+  });
+}
+
+function tierGroupAvg(metricFn) {
+  return EXP_TIERS.map(t => {
+    let s = 0, w = 0;
+    for (const d of view()) {
+      const ex = d.exposure_in;
+      if (isMissing(ex) || ex < t.lo || ex > t.hi) continue;
+      const v = metricFn(d), k = d.workers || 0;
+      if (v != null && k > 0) { s += v * k; w += k; }
+    }
+    return { label: t.short, avg: w > 0 ? s / w : null };
+  });
+}
+
+function renderTiers(tiers, totalWorkers) {
   return tiers.map(t => `<div class="tier-row">
     <div class="tier-color" style="background:${t.color}"></div>
     <span class="tier-name">${t.label}</span>
-    <span class="tier-jobs">${formatNumber(t.jobs)}</span>
-    <span class="tier-pct">${totalJobs > 0 ? (t.jobs / totalJobs * 100).toFixed(0) : 0}%</span>
+    <span class="tier-workers">${formatWorkers(t.workers)}</span>
+    <span class="tier-pct">${totalWorkers > 0 ? (t.workers / totalWorkers * 100).toFixed(0) : 0}%</span>
   </div>`).join("");
 }
 
@@ -622,228 +796,180 @@ function renderHbars(items) {
 
 // ── Layer-specific stats ────────────────────────────────────────────────
 
-function updateStats() {
-  const totalJobs = data.reduce((s, d) => s + (d.jobs || 0), 0);
-  document.getElementById("statTotalJobs").textContent = (totalJobs / 1e6).toFixed(0) + "M";
-
-  if (colorMode === "outlook") updateOutlookStats(totalJobs);
-  else if (colorMode === "pay") updatePayStats(totalJobs);
-  else if (colorMode === "education") updateEducationStats(totalJobs);
-  else updateExposureStats(totalJobs);
-}
-
-function updateOutlookStats(totalJobs) {
-  // Headline: weighted avg outlook
-  let wS = 0, wC = 0;
-  for (const d of data) { if (d.outlook != null && d.jobs) { wS += d.outlook * d.jobs; wC += d.jobs; } }
-  const avg = wC > 0 ? wS / wC : 0;
-  document.getElementById("block2").innerHTML = `<h3>Avg. outlook</h3>
-    <div class="stat-big"><span style="color:${outlookColor(avg, 1)}">${avg > 0 ? "+" : ""}${avg.toFixed(1)}%</span></div>
-    <div class="stat-label">job-weighted</div>`;
-
-  // Histogram: jobs by outlook bucket
-  const buckets = [
-    { lo: -Infinity, hi: -1, mid: -5 }, { lo: 0, hi: 2, mid: 1 }, { lo: 3, hi: 5, mid: 4 },
-    { lo: 6, hi: 8, mid: 7 }, { lo: 9, hi: 14, mid: 11 }, { lo: 15, hi: Infinity, mid: 20 },
-  ];
-  const histJobs = buckets.map(() => 0);
-  for (const d of data) { if (d.outlook != null && d.jobs) { const i = buckets.findIndex(b => d.outlook >= b.lo && d.outlook <= b.hi); if (i >= 0) histJobs[i] += d.jobs; } }
-  const maxH = Math.max(...histJobs);
-  document.getElementById("block3").innerHTML = `<h3>Jobs by outlook</h3>
-    <div class="histogram">${histJobs.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${outlookColor(buckets[i].mid, 0.7)}"></div>`).join("")}</div>
-    <div class="hist-labels"><span>&lt;0%</span><span>5%</span><span>15%+</span></div>`;
-
-  // Tier breakdown
-  const tiers = OUTLOOK_TIERS.map(t => {
-    let jobs = 0;
-    for (const d of data) { if (d.outlook != null && d.jobs && d.outlook >= t.min && d.outlook <= t.max) jobs += d.jobs; }
-    return { ...t, jobs, color: outlookColor((t.min === -Infinity ? -8 : t.max === Infinity ? 20 : (t.min + t.max) / 2), 1) };
-  });
-  document.getElementById("block4").innerHTML = `<h3>Outlook tiers</h3><div class="tier-bar">${renderTiers(tiers, totalJobs)}</div>`;
-
-  // Cross: outlook by pay
-  const byPay = weightedAvgByGroups(PAY_BANDS, (d, g) => d.pay != null && d.pay >= g.min && d.pay < g.max, d => d.outlook);
-  document.getElementById("block5").innerHTML = `<h3>Outlook by pay</h3><div class="hbar-chart">${renderHbars(byPay.map(g => ({
-    label: g.label, val: (g.avg > 0 ? "+" : "") + g.avg.toFixed(1) + "%",
-    pct: Math.max(0, Math.min(100, (g.avg + 10) / 30 * 100)), color: outlookColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Cross: outlook by education
-  const byEdu = weightedAvgByGroups(EDU_GROUPS, (d, g) => g.match.includes(d.education), d => d.outlook);
-  document.getElementById("block6").innerHTML = `<h3>Outlook by education</h3><div class="hbar-chart">${renderHbars(byEdu.map(g => ({
-    label: g.label, val: (g.avg > 0 ? "+" : "") + g.avg.toFixed(1) + "%",
-    pct: Math.max(0, Math.min(100, (g.avg + 10) / 30 * 100)), color: outlookColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Impact: declining jobs
-  let declining = 0;
-  for (const d of data) { if (d.outlook != null && d.outlook < 0 && d.jobs) declining += d.jobs; }
-  document.getElementById("block7").innerHTML = `<h3>Declining jobs</h3>
-    <div class="stat-big" style="color:${outlookColor(-5, 1)}">${(declining / 1e6).toFixed(1)}M</div>
-    <div class="stat-label">negative outlook</div>`;
-
-  // Impact: growing jobs
-  let growing = 0;
-  for (const d of data) { if (d.outlook != null && d.outlook > 0 && d.jobs) growing += d.jobs; }
-  document.getElementById("block8").innerHTML = `<h3>Growing jobs</h3>
-    <div class="stat-big" style="color:${outlookColor(10, 1)}">${(growing / 1e6).toFixed(1)}M</div>
-    <div class="stat-label">positive outlook</div>`;
-}
-
-function updatePayStats(totalJobs) {
-  let wS = 0, wC = 0;
-  for (const d of data) { if (d.pay != null && d.jobs) { wS += d.pay * d.jobs; wC += d.jobs; } }
-  const avg = wC > 0 ? wS / wC : 0;
-  document.getElementById("block2").innerHTML = `<h3>Avg. pay</h3>
-    <div class="stat-big"><span style="color:${payColor(avg, 1)}">$${Math.round(avg / 1000)}K</span></div>
-    <div class="stat-label">job-weighted</div>`;
-
-  // Histogram
-  const buckets = [
-    { lo: 0, hi: 30000, mid: 25000 }, { lo: 30000, hi: 40000, mid: 35000 }, { lo: 40000, hi: 55000, mid: 47000 },
-    { lo: 55000, hi: 75000, mid: 65000 }, { lo: 75000, hi: 100000, mid: 87000 }, { lo: 100000, hi: Infinity, mid: 130000 },
-  ];
-  const histJobs = buckets.map(() => 0);
-  for (const d of data) { if (d.pay != null && d.jobs) { const i = buckets.findIndex(b => d.pay >= b.lo && d.pay < b.hi); if (i >= 0) histJobs[i] += d.jobs; } }
-  const maxH = Math.max(...histJobs);
-  document.getElementById("block3").innerHTML = `<h3>Jobs by pay</h3>
-    <div class="histogram">${histJobs.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${payColor(buckets[i].mid, 0.7)}"></div>`).join("")}</div>
-    <div class="hist-labels"><span>$30K</span><span>$65K</span><span>$100K+</span></div>`;
-
-  // Tiers
-  const tiers = PAY_BANDS.map(t => {
-    let jobs = 0;
-    for (const d of data) { if (d.pay != null && d.jobs && d.pay >= t.min && d.pay < t.max) jobs += d.jobs; }
-    return { ...t, label: t.label, jobs, color: payColor(t.max === Infinity ? 130000 : (t.min + t.max) / 2, 1) };
-  });
-  document.getElementById("block4").innerHTML = `<h3>Pay tiers</h3><div class="tier-bar">${renderTiers(tiers, totalJobs)}</div>`;
-
-  // Cross: pay by education
-  const byEdu = weightedAvgByGroups(EDU_GROUPS, (d, g) => g.match.includes(d.education), d => d.pay);
-  document.getElementById("block5").innerHTML = `<h3>Pay by education</h3><div class="hbar-chart">${renderHbars(byEdu.map(g => ({
-    label: g.label, val: "$" + Math.round(g.avg / 1000) + "K",
-    pct: Math.max(0, Math.min(100, (Math.log(Math.max(25000, g.avg)) - Math.log(25000)) / (Math.log(250000) - Math.log(25000)) * 100)),
-    color: payColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Cross: pay by outlook tier
-  const byOl = weightedAvgByGroups(OUTLOOK_TIERS, (d, g) => d.outlook != null && d.outlook >= g.min && d.outlook <= g.max, d => d.pay);
-  document.getElementById("block6").innerHTML = `<h3>Pay by outlook</h3><div class="hbar-chart">${renderHbars(byOl.map(g => ({
-    label: g.label.replace(/ \(.*/, ""), val: "$" + Math.round(g.avg / 1000) + "K",
-    pct: Math.max(0, Math.min(100, (Math.log(Math.max(25000, g.avg)) - Math.log(25000)) / (Math.log(250000) - Math.log(25000)) * 100)),
-    color: payColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Impact: total wages
-  let totalWages = 0;
-  for (const d of data) { if (d.pay != null && d.jobs) totalWages += d.pay * d.jobs; }
-  document.getElementById("block7").innerHTML = `<h3>Total wages</h3>
-    <div class="stat-big">$${(totalWages / 1e12).toFixed(1)}T</div>
-    <div class="stat-label">annual</div>`;
-  document.getElementById("block8").innerHTML = "";
-}
-
-function updateEducationStats(totalJobs) {
-  // Headline: % Bachelor's+
-  let bsJobs = 0;
-  for (const d of data) {
-    if (d.jobs && ["Bachelor's degree", "Master's degree", "Doctoral or professional degree"].includes(d.education)) bsJobs += d.jobs;
-  }
-  document.getElementById("block2").innerHTML = `<h3>Bachelor's+</h3>
-    <div class="stat-big"><span style="color:${eduColor(5, 1)}">${(bsJobs / totalJobs * 100).toFixed(0)}%</span></div>
-    <div class="stat-label">of all jobs</div>`;
-
-  // Histogram: jobs by education group
-  const groups = EDU_GROUPS.map((g, i) => {
-    let jobs = 0;
-    for (const d of data) { if (d.jobs && g.match.includes(d.education)) jobs += d.jobs; }
-    return { ...g, jobs, idx: i };
-  });
-  const maxH = Math.max(...groups.map(g => g.jobs));
-  document.getElementById("block3").innerHTML = `<h3>Jobs by education</h3>
-    <div class="histogram">${groups.map(g => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? g.jobs / maxH * 100 : 0)}%;background:${eduColor(g.idx * 2, 0.7)}"></div>`).join("")}</div>
-    <div class="hist-labels"><span>HS</span><span>BS</span><span>PhD</span></div>`;
-
-  // Tier breakdown (same groups with counts)
-  const tiers = groups.map((g, i) => ({ label: g.label, jobs: g.jobs, color: eduColor(i * 2, 1) }));
-  document.getElementById("block4").innerHTML = `<h3>Education tiers</h3><div class="tier-bar">${renderTiers(tiers, totalJobs)}</div>`;
-
-  // Cross: avg pay by education
-  const payByEdu = weightedAvgByGroups(EDU_GROUPS, (d, g) => g.match.includes(d.education), d => d.pay);
-  document.getElementById("block5").innerHTML = `<h3>Avg pay by education</h3><div class="hbar-chart">${renderHbars(payByEdu.map(g => ({
-    label: g.label, val: "$" + Math.round(g.avg / 1000) + "K",
-    pct: Math.max(0, Math.min(100, (Math.log(Math.max(25000, g.avg)) - Math.log(25000)) / (Math.log(250000) - Math.log(25000)) * 100)),
-    color: payColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Cross: avg outlook by education
-  const olByEdu = weightedAvgByGroups(EDU_GROUPS, (d, g) => g.match.includes(d.education), d => d.outlook);
-  document.getElementById("block6").innerHTML = `<h3>Avg outlook by education</h3><div class="hbar-chart">${renderHbars(olByEdu.map(g => ({
-    label: g.label, val: (g.avg > 0 ? "+" : "") + g.avg.toFixed(1) + "%",
-    pct: Math.max(0, Math.min(100, (g.avg + 10) / 30 * 100)), color: outlookColor(g.avg, 0.8)
-  })))}</div>`;
-
-  // Impact: jobs with no formal degree
-  let noDeg = 0;
-  for (const d of data) {
-    if (d.jobs && ["No formal educational credential", "High school diploma or equivalent"].includes(d.education)) noDeg += d.jobs;
-  }
-  document.getElementById("block7").innerHTML = `<h3>No degree / HS</h3>
-    <div class="stat-big">${(noDeg / 1e6).toFixed(1)}M</div>
-    <div class="stat-label">jobs, no degree required</div>`;
-  document.getElementById("block8").innerHTML = "";
-}
-
-function updateExposureStats(totalJobs) {
-  let wS = 0, wC = 0;
-  for (const d of data) { if (d.exposure != null && d.jobs) { wS += d.exposure * d.jobs; wC += d.jobs; } }
-  const avg = wC > 0 ? wS / wC : 0;
+function updateExposureStats(total) {
+  const avg = weightedAvg(d => isMissing(d.exposure_in) ? null : d.exposure_in);
   document.getElementById("block2").innerHTML = `<h3>Avg. exposure</h3>
-    <div class="stat-big"><span style="color:${exposureColor(avg, 1)}">${avg.toFixed(1)}</span></div>
-    <div class="stat-label">job-weighted, 0\u201310</div>`;
+    <div class="stat-big"><span style="color:${expColor(avg, 1)}">${avg == null ? "\u2014" : avg.toFixed(1)}</span></div>
+    <div class="stat-label">worker-weighted, 0\u201310</div>`;
 
-  // Histogram
-  const histogram = new Array(11).fill(0);
-  for (const d of data) { if (d.exposure != null && d.jobs) histogram[d.exposure] += d.jobs; }
-  const maxH = Math.max(...histogram);
-  document.getElementById("block3").innerHTML = `<h3>Jobs by exposure</h3>
-    <div class="histogram">${histogram.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${exposureColor(i, 0.7)}"></div>`).join("")}</div>
+  const hist = new Array(11).fill(0);
+  for (const d of view()) if (!isMissing(d.exposure_in)) hist[d.exposure_in] += (d.workers || 0);
+  document.getElementById("block3").innerHTML = `<h3>Workers by exposure</h3>
+    <div class="histogram">${hist.map((c, i) => `<div class="bar" style="height:${Math.max(2, Math.max(...hist) > 0 ? c / Math.max(...hist) * 100 : 0)}%;background:${expColor(i, 0.7)}"></div>`).join("")}</div>
     <div class="hist-labels"><span>0</span><span>5</span><span>10</span></div>`;
 
-  // Tier breakdown
-  const tierDefs = [
-    { label: "Minimal (0\u20131)", lo: 0, hi: 1, mid: 0.5 },
-    { label: "Low (2\u20133)", lo: 2, hi: 3, mid: 2.5 },
-    { label: "Moderate (4\u20135)", lo: 4, hi: 5, mid: 4.5 },
-    { label: "High (6\u20137)", lo: 6, hi: 7, mid: 6.5 },
-    { label: "Very high (8\u201310)", lo: 8, hi: 10, mid: 9 },
-  ];
-  const tiers = tierDefs.map(t => {
-    let jobs = 0;
-    for (const d of data) { if (d.exposure != null && d.jobs && d.exposure >= t.lo && d.exposure <= t.hi) jobs += d.jobs; }
-    return { ...t, jobs, color: exposureColor(t.mid, 1) };
+  const tiers = EXP_TIERS.map(t => {
+    const workers = workerCounts(d => !isMissing(d.exposure_in) && d.exposure_in >= t.lo && d.exposure_in <= t.hi);
+    return { ...t, label: t.label, workers, color: expColor(t.mid, 1) };
   });
-  document.getElementById("block4").innerHTML = `<h3>Exposure tiers</h3><div class="tier-bar">${renderTiers(tiers, totalJobs)}</div>`;
+  document.getElementById("block4").innerHTML = `<h3>Exposure tiers</h3><div class="tier-bar">${renderTiers(tiers, total)}</div>`;
 
-  // Cross: exposure by pay
-  const byPay = weightedAvgByGroups(PAY_BANDS, (d, g) => d.pay != null && d.pay >= g.min && d.pay < g.max, d => d.exposure);
-  document.getElementById("block5").innerHTML = `<h3>Exposure by pay</h3><div class="hbar-chart">${renderHbars(byPay.map(g => ({
-    label: g.label, val: g.avg.toFixed(1), pct: g.avg / 10 * 100, color: exposureColor(g.avg, 0.8)
+  document.getElementById("block5").innerHTML = `<h3>Exposure by education</h3><div class="hbar-chart">${renderHbars(eduGroupAvg(d => isMissing(d.exposure_in) ? null : d.exposure_in).map(g => ({
+    label: g.label, val: g.avg == null ? "\u2014" : g.avg.toFixed(1),
+    pct: g.avg == null ? 0 : pct01(g.avg / 10), color: expColor(g.avg, 0.8)
   })))}</div>`;
 
-  // Cross: exposure by education
-  const byEdu = weightedAvgByGroups(EDU_GROUPS, (d, g) => g.match.includes(d.education), d => d.exposure);
-  document.getElementById("block6").innerHTML = `<h3>Exposure by education</h3><div class="hbar-chart">${renderHbars(byEdu.map(g => ({
-    label: g.label, val: g.avg.toFixed(1), pct: g.avg / 10 * 100, color: exposureColor(g.avg, 0.8)
+  document.getElementById("block6").innerHTML = `<h3>Exposure by earnings</h3><div class="hbar-chart">${renderHbars(earnGroupAvg(d => isMissing(d.exposure_in) ? null : d.exposure_in).map(g => ({
+    label: g.label, val: g.avg == null ? "\u2014" : g.avg.toFixed(1),
+    pct: g.avg == null ? 0 : pct01(g.avg / 10), color: expColor(g.avg, 0.8)
+  })))}</div>`;
+}
+
+function updateEarningsStats(total) {
+  const avg = weightedAvg(d => isMissing(d.median_monthly_earnings_inr) ? null : d.median_monthly_earnings_inr);
+  document.getElementById("block2").innerHTML = `<h3>Avg. median earnings</h3>
+    <div class="stat-big"><span style="color:${earnColor(avg, 1)}">${formatMonthlyRs(avg)}</span></div>
+    <div class="stat-label">worker-weighted, monthly</div>`;
+
+  const hist = EARN_BANDS.map(b => {
+    let c = 0;
+    for (const d of view()) {
+      const v = d.median_monthly_earnings_inr;
+      if (!isMissing(v) && v >= b.min && v < b.max) c += (d.workers || 0);
+    }
+    return c;
+  });
+  const maxH = Math.max(...hist);
+  document.getElementById("block3").innerHTML = `<h3>Workers by earnings</h3>
+    <div class="histogram">${hist.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${earnColor(EARN_BANDS[i].mid, 0.7)}"></div>`).join("")}</div>
+    <div class="hist-labels"><span>Rs 5K</span><span>Rs 20K</span><span>Rs 40K+</span></div>`;
+
+  const tiers = EARN_BANDS.map(b => {
+    const workers = workerCounts(d => {
+      const v = d.median_monthly_earnings_inr;
+      return !isMissing(v) && v >= b.min && v < b.max;
+    });
+    return { ...b, label: b.short, workers, color: earnColor(b.mid, 1) };
+  });
+  document.getElementById("block4").innerHTML = `<h3>Earnings tiers</h3><div class="tier-bar">${renderTiers(tiers, total)}</div>`;
+
+  document.getElementById("block5").innerHTML = `<h3>Avg earnings by education</h3><div class="hbar-chart">${renderHbars(eduGroupAvg(d => isMissing(d.median_monthly_earnings_inr) ? null : d.median_monthly_earnings_inr).map(g => ({
+    label: g.label, val: formatMonthlyRs(g.avg, true),
+    pct: earningScalePct(g.avg), color: earnColor(g.avg, 0.8)
   })))}</div>`;
 
-  // Impact: wages exposed
-  let wagesExposed = 0;
-  for (const d of data) { if (d.exposure != null && d.exposure >= 7 && d.jobs && d.pay) wagesExposed += d.jobs * d.pay; }
-  document.getElementById("block7").innerHTML = `<h3>Wages exposed</h3>
-    <div class="stat-big" style="color:${exposureColor(8, 1)}">$${(wagesExposed / 1e12).toFixed(1)}T</div>
-    <div class="stat-label">annual, in jobs scoring 7+</div>`;
-  document.getElementById("block8").innerHTML = "";
+  document.getElementById("block6").innerHTML = `<h3>Avg earnings by exposure</h3><div class="hbar-chart">${renderHbars(tierGroupAvg(d => isMissing(d.median_monthly_earnings_inr) ? null : d.median_monthly_earnings_inr).map(g => ({
+    label: g.label, val: formatMonthlyRs(g.avg, true),
+    pct: earningScalePct(g.avg), color: earnColor(g.avg, 0.8)
+  })))}</div>`;
+}
+
+function updateEducationStats(total) {
+  let gradIdx = EDU_LEVELS.findIndex(e => e.name === "Graduate");
+  if (gradIdx < 0) gradIdx = EDU_LEVELS.length - 1;
+  let g = 0, t = 0;
+  for (const d of view()) {
+    const k = d.workers || 0;
+    if (k <= 0) continue;
+    t += k;
+    const i = resolveEdu(d.education_median);
+    if (i >= gradIdx) g += k;
+  }
+  const gradShare = t > 0 ? g / t * 100 : 0;
+  document.getElementById("block2").innerHTML = `<h3>Graduate or above</h3>
+    <div class="stat-big"><span style="color:${eduColor(gradIdx, 1)}">${(gradShare).toFixed(0)}%</span></div>
+    <div class="stat-label">of all workers</div>`;
+
+  const hist = EDU_LEVELS.map(() => 0);
+  for (const d of view()) {
+    const i = resolveEdu(d.education_median);
+    if (i >= 0) hist[i] += (d.workers || 0);
+  }
+  const maxH = Math.max(...hist);
+  document.getElementById("block3").innerHTML = `<h3>Workers by education</h3>
+    <div class="histogram">${hist.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${eduColor(i, 0.7)}"></div>`).join("")}</div>
+    <div class="hist-labels"><span>${EDU_LEVELS[0].short}</span><span>${EDU_LEVELS[Math.floor(EDU_LEVELS.length / 2)].short}</span><span>${EDU_LEVELS[EDU_LEVELS.length - 1].short}</span></div>`;
+
+  const tiers = EDU_LEVELS.map((e, i) => {
+    const workers = workerCounts(d => resolveEdu(d.education_median) === i);
+    return { label: e.short, workers, color: eduColor(i, 1) };
+  });
+  document.getElementById("block4").innerHTML = `<h3>Education levels</h3><div class="tier-bar">${renderTiers(tiers, total)}</div>`;
+
+  const bandShare = () => EARN_BANDS.map(b => {
+    let bg = 0, bt = 0;
+    for (const d of view()) {
+      const v = d.median_monthly_earnings_inr, k = d.workers || 0;
+      if (k <= 0 || isMissing(v) || v < b.min || v >= b.max) continue;
+      bt += k;
+      if (resolveEdu(d.education_median) >= gradIdx) bg += k;
+    }
+    return { label: b.short, pct: bt > 0 ? bg / bt * 100 : 0 };
+  });
+  document.getElementById("block5").innerHTML = `<h3>% graduate+ by earnings</h3><div class="hbar-chart">${renderHbars(bandShare().map(g => ({
+    label: g.label, val: g.pct.toFixed(0) + "%", pct: g.pct, color: eduColor(gradIdx, 0.8)
+  })))}</div>`;
+
+  const tierShare = EXP_TIERS.map(t => {
+    let tg = 0, tt = 0;
+    for (const d of view()) {
+      const ex = d.exposure_in, k = d.workers || 0;
+      if (k <= 0 || isMissing(ex) || ex < t.lo || ex > t.hi) continue;
+      tt += k;
+      if (resolveEdu(d.education_median) >= gradIdx) tg += k;
+    }
+    return { label: t.short, pct: tt > 0 ? tg / tt * 100 : 0 };
+  });
+  document.getElementById("block6").innerHTML = `<h3>% graduate+ by exposure</h3><div class="hbar-chart">${renderHbars(tierShare.map(g => ({
+    label: g.label, val: g.pct.toFixed(0) + "%", pct: g.pct, color: eduColor(gradIdx, 0.8)
+  })))}</div>`;
+}
+
+function updateFemaleStats(total) {
+  const avg = weightedAvg(d => isMissing(d.female_share) ? null : d.female_share);
+  document.getElementById("block2").innerHTML = `<h3>Female share</h3>
+    <div class="stat-big"><span style="color:${femaleColor(avg, 1)}">${formatPct(avg)}</span></div>
+    <div class="stat-label">worker-weighted</div>`;
+
+  const hist = FEM_BANDS.map(b => {
+    let c = 0;
+    for (const d of view()) {
+      const v = d.female_share;
+      if (!isMissing(v) && v >= b.min && v <= b.max) c += (d.workers || 0);
+    }
+    return c;
+  });
+  const maxH = Math.max(...hist);
+  document.getElementById("block3").innerHTML = `<h3>Workers by female share</h3>
+    <div class="histogram">${hist.map((c, i) => `<div class="bar" style="height:${Math.max(2, maxH > 0 ? c / maxH * 100 : 0)}%;background:${femaleColor(FEM_BANDS[i].mid, 0.7)}"></div>`).join("")}</div>
+    <div class="hist-labels"><span>0%</span><span>50%</span><span>100%</span></div>`;
+
+  const tiers = FEM_BANDS.map(b => {
+    const workers = workerCounts(d => {
+      const v = d.female_share;
+      return !isMissing(v) && v >= b.min && v <= b.max;
+    });
+    return { ...b, label: b.short, workers, color: femaleColor(b.mid, 1) };
+  });
+  document.getElementById("block4").innerHTML = `<h3>Female share bands</h3><div class="tier-bar">${renderTiers(tiers, total)}</div>`;
+
+  document.getElementById("block5").innerHTML = `<h3>Female share by education</h3><div class="hbar-chart">${renderHbars(eduGroupAvg(d => isMissing(d.female_share) ? null : d.female_share).map(g => ({
+    label: g.label, val: formatPct(g.avg), pct: g.avg == null ? 0 : pct01(g.avg), color: femaleColor(g.avg, 0.8)
+  })))}</div>`;
+
+  document.getElementById("block6").innerHTML = `<h3>Female share by earnings</h3><div class="hbar-chart">${renderHbars(earnGroupAvg(d => isMissing(d.female_share) ? null : d.female_share).map(g => ({
+    label: g.label, val: formatPct(g.avg), pct: g.avg == null ? 0 : pct01(g.avg), color: femaleColor(g.avg, 0.8)
+  })))}</div>`;
+}
+
+function updateStats() {
+  const total = view().reduce((s, d) => s + (d.workers || 0), 0);
+  document.getElementById("statTotalWorkers").textContent = formatWorkers(total);
+
+  if (colorMode === "exposure") updateExposureStats(total);
+  else if (colorMode === "earnings") updateEarningsStats(total);
+  else if (colorMode === "education") updateEducationStats(total);
+  else updateFemaleStats(total);
 }
 
 // ── Events ─────────────────────────────────────────────────────────────
@@ -854,18 +980,10 @@ canvas.addEventListener("mousemove", (e) => {
   if (hovered) { showTooltip(hovered, e.clientX, e.clientY); canvas.style.cursor = "pointer"; }
   else { hideTooltip(); canvas.style.cursor = "default"; }
 });
-canvas.addEventListener("click", (e) => { const hit = hitTest(e.clientX, e.clientY); if (hit && hit.url) window.open(hit.url, "_blank"); });
 canvas.addEventListener("mouseleave", () => { hovered = null; hideTooltip(); draw(); });
 function resize() { dpr = window.devicePixelRatio || 1; layout(); draw(); }
 
 // ── Legend gradient ────────────────────────────────────────────────────
-
-const LEGEND_CONFIG = {
-  exposure:  { low: "Low", high: "High" },
-  outlook:   { low: "Declining", high: "Growing" },
-  pay:       { low: "$25K", high: "$250K" },
-  education: { low: "No degree", high: "Doctoral" },
-};
 
 function drawGradientLegend() {
   const c = document.getElementById("gradientLegend");
@@ -875,12 +993,22 @@ function drawGradientLegend() {
     gctx.fillStyle = colorMode === "exposure" ? greenRedCSS(t, 1) : greenRedCSS(1 - t, 1);
     gctx.fillRect(x, 0, 1, 8);
   }
-  const cfg = LEGEND_CONFIG[colorMode];
+  let cfg = LEGEND_CONFIG[colorMode];
+  if (colorMode === "education") {
+    cfg = { low: EDU_LEVELS[0].short, high: EDU_LEVELS[EDU_LEVELS.length - 1].short };
+  }
   document.getElementById("legendLow").textContent = cfg.low;
   document.getElementById("legendHigh").textContent = cfg.high;
 }
 
-// ── Layer toggle ─────────────────────────────────────────────────────
+// ── Toggles ────────────────────────────────────────────────────────────
+
+function refresh() {
+  updateStats();
+  drawGradientLegend();
+  draw();
+  requestAnimationFrame(resize);
+}
 
 document.getElementById("colorToggle").addEventListener("click", (e) => {
   const btn = e.target.closest("button");
@@ -888,19 +1016,40 @@ document.getElementById("colorToggle").addEventListener("click", (e) => {
   colorMode = btn.dataset.mode;
   document.querySelectorAll("#colorToggle button").forEach(b => b.classList.remove("active"));
   btn.classList.add("active");
-  updateStats();
-  drawGradientLegend();
-  draw();
-  // Re-layout since stats height may have changed
-  requestAnimationFrame(resize);
+  refresh();
 });
+
+function bindCutToggle(id, apply) {
+  document.getElementById(id).addEventListener("click", (e) => {
+    const btn = e.target.closest("button");
+    if (!btn || !btn.dataset.cut) return;
+    apply(btn.dataset.cut);
+    document.querySelectorAll("#" + id + " button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    refresh();
+  });
+}
+bindCutToggle("sectorToggle", c => { cutSector = c; });
+bindCutToggle("sexToggle", c => { cutSex = c; });
 
 // ── Load ───────────────────────────────────────────────────────────────
 
 fetch("data.json")
   .then(r => r.json())
   .then(d => {
-    data = d;
+    meta = d.meta || {};
+    rows = d.occupations || [];
+    for (const r of rows) resolveEdu(r.education_median);
+    const count = meta.occupation_count != null ? meta.occupation_count : rows.length / 9;
+    document.getElementById("introOcc").textContent = count;
+    document.getElementById("introPeriod").textContent = "PLFS, " + (meta.survey_period || "\u2014");
+    const parts = [];
+    if (meta.plfs_release) parts.push("PLFS release " + meta.plfs_release);
+    if (meta.survey_period) parts.push("survey period " + meta.survey_period);
+    if (meta.scaling_factor != null) parts.push("scaling factor " + meta.scaling_factor);
+    if (meta.scoring_model) parts.push("scoring model " + meta.scoring_model);
+    parts.push(count + " occupations (3-digit NCO-2015 minor groups)");
+    document.getElementById("metaLine").textContent = "Data: " + parts.join(" \u00b7 ") + ".";
     updateStats();
     drawGradientLegend();
     resize();
