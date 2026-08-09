@@ -147,6 +147,17 @@ Add two fields so a reader can discount the number:
 - `earnings_coverage` — the share of the group's workers who report earnings.
 - `informality_share` — the share who are self-employed or casual labour.
 
+**Keep zero earnings in the median.** PLFS never leaves these fields blank for
+a worker who is not an unpaid helper. It writes 0. Measured against the real
+2025 file, zero appears for 3 percent of regular salaried workers, 10.5 percent
+of self-employed workers and 15.7 percent of casual labourers.
+
+A zero is a reported value, so the literal reading of this section keeps it.
+Keeping it also makes the weaker claim: the median then describes typical
+monthly income from the occupation, including the people who earned nothing.
+Dropping zeros would describe earnings among those who earned, which reads
+higher and hides the volatility of casual work.
+
 ### 2.7 Education means the education workers hold
 
 The upstream tool shows *typical entry-level education required*. India
@@ -188,11 +199,22 @@ a separate mapping step and add little over the NCO text.
 
 ### 2.10 Employment counts scale to the official total
 
-Sum the PLFS multipliers to estimate workers per group. Then rescale so the
-national total matches the official figure, which is projected population times
-the worker-population ratio for the same period.
+Sum the PLFS multipliers to estimate workers per group. The multiplier divisor
+is **100**. This is measured: mult over 100, summed across the person file,
+gives 1,193 million people and 518.6 million workers aged 15 and above.
 
-Record the scaling factor in the output. A reader must be able to see it.
+**Ship with the scaling factor at 1.0.** The rescale hook stays in the code as
+`--total-workers`, but no rescaling is applied by default. The tool therefore
+reports PLFS's own estimate of 518.6 million workers, not the official figure
+of roughly 560 to 600 million.
+
+This is a deliberate choice. Rescaling would need a population projection from
+outside PLFS, and it would spread one national correction evenly across every
+occupation, which invents precision the survey does not have. An unscaled
+estimate is the survey speaking for itself.
+
+Record the scaling factor in the output. A reader must be able to see it. State
+on the page that counts are PLFS estimates and are not benchmarked.
 
 ### 2.11 Scope is all-India, with two filters
 

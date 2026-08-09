@@ -28,3 +28,5 @@ data/plfs/*.parquet
 data/nco/*.pdf
 data/occupations_in.csv
 data/tabulate_meta.json
+data/nco/nco_raw_text.txt
+data/nco/nco_descriptions.json
