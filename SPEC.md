@@ -241,7 +241,7 @@ The 61.7 crore anchor uses only India's own official projection and the
 official WPR, which is why it is the settled decision.
 
 The factor spreads one flat correction across every occupation. It does not
-change any share, median or rate.
+change any share, median or rate. The full derivation lives in `MATH.md`.
 
 Record the factor and the target in the output. A reader must be able to see
 them. State on the page that counts are PLFS estimates rescaled to the

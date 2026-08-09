@@ -47,7 +47,8 @@ work, so the scores do not simply reflect US task content.
 
 ## Data pipeline
 
-The canonical decisions live in [`SPEC.md`](SPEC.md). Run the steps in order:
+The canonical decisions live in [`SPEC.md`](SPEC.md). The full derivation of
+the worker totals lives in [`MATH.md`](MATH.md). Run the steps in order:
 
 1. **Check inputs** (`scripts/01_check_inputs.py`) — verify the PLFS download
    under `data/plfs/raw/`. The data is gated behind a free `microdata.gov.in`
