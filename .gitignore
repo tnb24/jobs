@@ -25,3 +25,4 @@ embeddings.json
 # PLFS unit-level microdata (login-gated, ~GB, not redistributable)
 data/plfs/raw/
 data/plfs/*.parquet
+data/nco/*.pdf
